@@ -1,0 +1,116 @@
+/* style.css
+:root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --accent: #2b6cb0;
+    --muted: #666;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    margin: 0;
+    padding: 20px;
+    color: #111;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+.card {
+    background: var(--card);
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+input[type="number"],
+select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.actions {
+    margin-top: 12px;
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.result {
+    margin-top: 12px;
+    padding: 10px;
+    background: #f0f6ff;
+    border-radius: 6px;
+}
+
+footer {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+.ai-tips-card {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 1s ease;
+}
+
+.ai-tips-card h4 {
+    color: #2e7d32;
+    margin-bottom: 10px;
+}
+
+.ai-tips-card p {
+    color: #1b5e20;
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+} */

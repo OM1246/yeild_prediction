@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #a8e063, #56ab2f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .result-card {
+      background-color: #fff;
+      border-radius: 20px;
+      padding: 40px;
+      width: 450px;
+      text-align: center;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h1 {
+      color: #2e7d32;
+      font-size: 26px;
+      margin-bottom: 15px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #444;
+    }
+
+    .yield-value {
+      background: linear-gradient(90deg, #43a047, #66bb6a);
+      color: white;
+      font-size: 20px;
+      padding: 10px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 10px;
+      box-shadow: 0 4px 15px rgba(67, 160, 71, 0.4);
+    }
+
+    canvas {
+      margin-top: 25px;
+      max-width: 100%;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 25px;
+      text-decoration: none;
+      background-color: #43a047;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    a:hover {
+      background-color: #2e7d32;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(25px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="result-card">
+    <h1>🌿 Prediction Result</h1>
+    <p><strong>Crop Selected:</strong> {{ crop }}</p>
+    <p>Your predicted yield is:</p>
+    <div class="yield-value">{{ prediction }} tons/hectare</div>
+
+    <canvas id="yieldChart" width="400" height="200"></canvas>
+
+    <a href="/">🔙 Predict Again</a>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('yieldChart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Predicted Yield'],
+        datasets: [{
+          label: '{{ crop }} Yield (tons/ha)',
+          data: [{{ prediction }}],
+          backgroundColor: ['rgba(67, 160, 71, 0.8)'],
+          borderColor: ['rgba(46, 125, 50, 1)'],
+          borderWidth: 2,
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: 'Crop Yield Visualization',
+            color: '#2e7d32',
+            font: { size: 18, weight: 'bold' }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Yield (tons/ha)', color: '#2e7d32' }
+          },
+          x: {
+            title: { display: true, text: 'Prediction Result', color: '#2e7d32' }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

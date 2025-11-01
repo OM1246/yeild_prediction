@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Crop Yield Pro</title>
+  <link rel="manifest" href="data:application/manifest+json,{
+    \"name\": \"Smart Crop Yield Pro\",
+    \"short_name\": \"CropAI\",
+    \"start_url\": \".\",
+    \"display\": \"standalone\",
+    \"background_color\": \"#1b5e20\",
+    \"theme_color\": \"#4caf50\",
+    \"icons\": [{
+      \"src\": \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E\",
+      \"sizes\": \"any\"
+    }]
+  }">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #4caf50;
+      --primary-dark: #2e7d32;
+      --accent: #81c784;
+      --bg: #f0f7f0;
+      --card: rgba(255, 255, 255, 0.85);
+      --text: #1a1a1a;
+      --shadow: 0 12px 30px rgba(0,0,0,0.15);
+      --border: rgba(76, 175, 80, 0.2);
+      --radius: 18px;
+    }
+    [data-theme="dark"] {
+      --bg: #0a1a0f;
+      --card: rgba(20, 35, 25, 0.7);
+      --text: #e8f5e9;
+      --shadow: 0 12px 30px rgba(0,0,0,0.4);
+      --border: rgba(129, 199, 132, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.4s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-top: 20px;
+      animation: floatIn 0.8s ease-out;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    [data-theme="dark"] h1 { color: #81c784; }
+
+    .theme-toggle {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(76,175,80,0.3);
+      transition: all 0.3s;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 16px rgba(76,175,80,0.4);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--primary);
+      font-size: 16px;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 640px) {
+      form { grid-template-columns: 1fr; }
+      .btn-group { grid-column: 1; }
+    }
+
+    .section {
+      background: rgba(240, 247, 240, 0.6);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      transition: all 0.3s;
+    }
+
+    [data-theme="dark"] .section {
+      background: rgba(30, 45, 35, 0.6);
+    }
+
+    .section summary {
+      font-weight: 600;
+      color: var(--primary-dark);
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    [data-theme="dark"] .section summary { color: #a5d6a7; }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+      transition: all 0.3s;
+    }
+
+    [data-theme="dark"] input, [data-theme="dark"] select {
+      background: #1a2a1f;
+      border-color: #444;
+      color: #e0e0e0;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(76,175,80,0.2);
+    }
+
+    .validity {
+      position: absolute;
+      right: 12px;
+      top: 42px;
+      font-size: 18px;
+    }
+
+    .btn-group {
+      grid-column: span 2;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    button {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--accent);
+      color: white;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    #loader {
+      grid-column: span 2;
+      text-align: center;
+      padding: 24px;
+      font-size: 18px;
+      color: var(--primary);
+      display: none;
+    }
+
+    .loader::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid var(--primary);
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #result {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 18px;
+      margin-top: 16px;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    [data-theme="dark"] #result {
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      color: #e8f5e9;
+    }
+
+    .highlight {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    [data-theme="dark"] .highlight { color: #81c784; }
+
+    #aiTips {
+      margin-top: 24px;
+      background: rgba(241, 248, 233, 0.8);
+      padding: 20px;
+      border-radius: 14px;
+      display: none;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    [data-theme="dark"] #aiTips {
+      background: rgba(30, 45, 35, 0.8);
+      color: #a5d6a7;
+    }
+
+    canvas {
+      margin-top: 24px;
+      background: white;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    [data-theme="dark"] canvas { background: #1a2a1f; }
+
+    .profile-controls {
+      grid-column: span 2;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 13px;
+      color: #aaa;
+      text-align: center;
+    }
+
+    .crop-icon {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="header">
+      <h1><span class="crop-icon">Smart Crop Yield Pro</span></h1>
+      <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+    </div>
+    <div class="subtitle">AI-Powered Precision Farming • Real-Time Insights • Save Farms</div>
+
+    <form id="yieldForm">
+      <div class="input-group">
+        <label>Crop Type</label>
+        <select id="crop_type" required>
+          <option value="">-- Select Crop --</option>
+          <option value="rice">Rice</option>
+          <option value="wheat">Wheat</option>
+          <option value="maize">Maize</option>
+          <option value="potato">Potato</option>
+        </select>
+      </div>
+
+      <details class="section" open>
+        <summary>Soil & Land</summary>
+        <div class="input-group">
+          <label>Area (hectare)</label>
+          <input type="number" step="0.01" id="area_hectare" min="0.01" required />
+          <span class="validity"></span>
+        </div>
+        <div class="input-group">
+          <label>Soil pH (4.5–8.5)</label>
+          <input type="number" step="0.1" id="soil_ph" min="0" max="14" required />
+          <span class="validity"></span>
+        </div>
+        <div class="input-group">
+          <label>Nitrogen (mg/kg)</label>
+          <input type="number" id="soil_nitrogen" min="0" required />
+        </div>
+        <div class="input-group">
+          <label>Phosphorus (mg/kg)</label>
+          <input type="number" id="soil_phosphorus" min="0" required />
+        </div>
+        <div class="input-group">
+          <label>Potassium (mg/kg)</label>
+          <input type="number" id="soil_potassium" min="0" required />
+        </div>
+      </details>
+
+      <details class="section" open>
+        <summary>Weather & Climate</summary>
+        <div class="input-group">
+          <label>Avg Temperature (°C)</label>
+          <input type="number" step="0.1" id="avg_temperature" required />
+        </div>
+        <div class="input-group">
+          <label>Avg Humidity (%)</label>
+          <input type="number" id="avg_humidity" min="0" max="100" required />
+          <span class="validity"></span>
+        </div>
+        <div class="input-group">
+          <label>Total Rainfall (mm)</label>
+          <input type="number" id="total_rainfall" min="0" required />
+        </div>
+      </details>
+
+      <div class="btn-group">
+        <button type="button" id="weatherBtn" class="btn-secondary">Auto-Fill Weather</button>
+        <button type="submit" class="btn-primary">Predict Yield</button>
+      </div>
+
+      <div id="loader">Analyzing soil & weather</div>
+
+      <div class="profile-controls">
+        <button type="button" id="saveProfile" class="btn-secondary">Save Farm</button>
+        <select id="loadProfile"><option>-- Load Farm --</option></select>
+        <button type="button" id="deleteProfile" style="display:none" class="btn-secondary">Delete</button>
+      </div>
+
+      <div id="result">
+        Predicted Yield: <span class="highlight" id="predictedYield">--</span> tons/hectare
+      </div>
+    </form>
+
+    <canvas id="yieldChart" style="display:none"></canvas>
+
+    <div id="aiTips">
+      <h4>AI-Powered Recommendations</h4>
+      <p id="tipsText">Loading insights...</p>
+    </div>
+  </div>
+
+  <footer>© 2025 SmartCrop Pro • Precision Agriculture Platform</footer>
+
+  <script>
+    const WEATHER_API_KEY = "c5dd6b4b07e56c13a36d625e91b20383";
+    let chartInstance = null;
+
+    // Crop Ideal Ranges
+    const CROP_RANGES = {
+      rice: { ph: [5.5,6.5], n: [100,150], p: [30,50], k: [100,150], temp: [24,32], hum: [70,90], rain: [1200,2000] },
+      wheat: { ph: [6.0,7.0], n: [80,120], p: [30,50], k: [80,120], temp: [15,25], hum: [50,70], rain: [500,800] },
+      maize: { ph: [5.5,7.0], n: [120,180], p: [40,60], k: [100,150], temp: [24,30], hum: [60,80], rain: [600,1000] },
+      potato: { ph: [5.0,6.0], n: [100,150], p: [80,120], k: [150,200], temp: [15,20], hum: [70,85], rain: [500,800] }
+    };
+
+    const REGIONAL_AVG = {
+      rice: [3.5,6.0,120,40,120,28,80,1600],
+      wheat: [3.0,6.5,100,40,100,20,60,650],
+      maize: [5.0,6.2,150,50,125,27,70,800],
+      potato: [4.0,5.5,125,100,175,18,78,650]
+    };
+
+    // Theme Toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      this.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Validation
+    function validate(id, min, max, idealMin, idealMax, unit = '') {
+      const input = document.getElementById(id);
+      const icon = input.parentElement.querySelector('.validity');
+      input.addEventListener('input', () => {
+        const val = parseFloat(input.value);
+        if (isNaN(val)) { icon.textContent = ''; return; }
+        if (val < min || val > max) {
+          icon.textContent = 'Warning';
+          icon.style.color = '#ff9800';
+        } else if (val >= idealMin && val <= idealMax) {
+          icon.textContent = 'Checkmark';
+          icon.style.color = '#4caf50';
+        } else {
+          icon.textContent = 'Circle';
+          icon.style.color = '#999';
+        }
+      });
+    }
+
+    validate('soil_ph', 0, 14, 5.5, 7.5);
+    validate('avg_humidity', 0, 100, 60, 80);
+
+    // Weather
+    document.getElementById('weatherBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) return alert('Geolocation not supported.');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const { latitude, longitude } = pos.coords;
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${WEATHER_API_KEY}&units=metric`;
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          document.getElementById('avg_temperature').value = data.main.temp;
+          document.getElementById('avg_humidity').value = data.main.humidity;
+          document.getElementById('total_rainfall').value = data.rain?.["1h"] || data.rain?.["3h"] || 0;
+          alert('Weather updated!');
+        } catch { alert('Weather fetch failed.'); }
+      }, () => alert('Location denied.'));
+    });
+
+    // Profile Management
+    function updateProfiles() {
+      const select = document.getElementById('loadProfile');
+      select.innerHTML = '<option value="">-- Load Farm --</option>';
+      Object.keys(localStorage).filter(k => k.startsWith('farm_')).forEach(k => {
+        const opt = new Option(k.replace('farm_', ''), k);
+        select.appendChild(opt);
+      });
+    }
+
+    document.getElementById('saveProfile').onclick = () => {
+      const name = prompt('Farm name:');
+      if (!name) return;
+      localStorage.setItem(`farm_${name}`, JSON.stringify(getFormData()));
+      updateProfiles();
+    };
+
+    document.getElementById('loadProfile').onchange = e => {
+      const key = e.target.value;
+      if (!key) return;
+      setFormData(JSON.parse(localStorage.getItem(key)));
+      document.getElementById('deleteProfile').style.display = 'inline-flex';
+    };
+
+    document.getElementById('deleteProfile').onclick = () => {
+      const sel = document.getElementById('loadProfile');
+      if (confirm(`Delete ${sel.selectedOptions[0].text}?`)) {
+        localStorage.removeItem(sel.value);
+        updateProfiles();
+        sel.value = '';
+        this.style.display = 'none';
+      }
+    };
+
+    function getFormData() {
+      return {
+        crop_type: document.getElementById('crop_type').value,
+        area_hectare: +document.getElementById('area_hectare').value,
+        soil_ph: +document.getElementById('soil_ph').value,
+        soil_nitrogen: +document.getElementById('soil_nitrogen').value,
+        soil_phosphorus: +document.getElementById('soil_phosphorus').value,
+        soil_potassium: +document.getElementById('soil_potassium').value,
+        avg_temperature: +document.getElementById('avg_temperature').value,
+        avg_humidity: +document.getElementById('avg_humidity').value,
+        total_rainfall: +document.getElementById('total_rainfall').value
+      };
+    }
+
+    function setFormData(data) {
+      Object.entries(data).forEach(([k, v]) => {
+        const el = document.getElementById(k);
+        if (el) el.value = v;
+      });
+    }
+
+    // Prediction
+    document.getElementById('yieldForm').onsubmit = async e => {
+      e.preventDefault();
+      const crop = document.getElementById('crop_type').value;
+      if (!crop) return alert('Select a crop.');
+
+      const data = getFormData();
+      const loader = document.getElementById('loader');
+      const result = document.getElementById('result');
+      const tips = document.getElementById('aiTips');
+      const chart = document.getElementById('yieldChart');
+
+      [result, tips, chart].forEach(el => el.style.display = 'none');
+      loader.style.display = 'block';
+
+      try {
+        // MOCK PREDICTION (replace with real API)
+        await new Promise(r => setTimeout(r, 1500));
+        const mockYield = (data.area_hectare * (3.2 + Math.random() * 1.8)).toFixed(2);
+        const response = { predicted_yield: mockYield };
+
+        loader.style.display = 'none';
+        document.getElementById('predictedYield').textContent = response.predicted_yield;
+        result.style.display = 'block';
+
+        // AI Tips
+        const ideal = CROP_RANGES[crop];
+        const tipsList = [];
+        if (data.soil_ph < ideal.ph[0]) tipsList.push(`Apply lime to raise pH.`);
+        if (data.soil_ph > ideal.ph[1]) tipsList.push(`Use sulfur to lower pH.`);
+        if (data.avg_temperature < ideal.temp[0]) tipsList.push(`Use shade nets or delay planting.`);
+        if (data.total_rainfall < ideal.rain[0]) tipsList.push(`Install drip irrigation.`);
+        document.getElementById('tipsText').innerHTML = tipsList.length ? tipsList.join('<br>') : 'All conditions optimal!';
+        tips.style.display = 'block';
+
+        // Chart
+        drawChart(data, crop);
+        chart.style.display = 'block';
+
+      } catch {
+        loader.style.display = 'none';
+        alert('Prediction failed.');
+      }
+    };
+
+    function drawChart(data, crop) {
+      const labels = ['Area', 'pH', 'N', 'P', 'K', 'Temp', 'Hum', 'Rain'];
+      const values = Object.values(data).slice(1);
+      const avg = REGIONAL_AVG[crop];
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(document.getElementById('yieldChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Your Farm', data: values, backgroundColor: 'rgba(76,175,80,0.7)' },
+            { label: 'Regional Avg', data: avg, backgroundColor: 'rgba(129,199,132,0.5)' }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'top' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    updateProfiles();
+  </script>
+</body>
+</html>
